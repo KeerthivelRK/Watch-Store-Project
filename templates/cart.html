@@ -1,0 +1,38 @@
+
+{% extends "base.html" %}
+{% block title %}Shopping Cart{% endblock %}
+{% block content %}
+  {% if not items %}
+    <div class="panel">
+      <h2 style="margin-bottom:10px;">Your WatchStore Cart is empty.</h2>
+      <a href="{{ url_for('index') }}" class="btn-buy">Continue Shopping</a>
+    </div>
+  {% else %}
+    <div style="display:grid; grid-template-columns: 1fr 320px; gap:16px; align-items:start;">
+      <div class="panel">
+        <h1 style="font-size:24px; border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom:14px;">Shopping Cart</h1>
+        {% for item in items %}
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding:12px 0; gap:12px;">
+            <div>
+              <div style="font-weight:bold; font-size:15px;">{{ item.watch.name }}</div>
+              <div style="font-size:12px; color:#007600; margin:4px 0;">In stock • {{ item.watch.delivery }}</div>
+              <form action="{{ url_for('update_cart') }}" method="post" style="display:flex; gap:6px; align-items:center; margin-top:6px;">
+                <input type="hidden" name="watch_id" value="{{ item.watch.id }}">
+                <button name="action" value="dec" style="padding:3px 9px; cursor:pointer;">-</button>
+                <span style="font-weight:bold;">{{ item.qty }}</span>
+                <button name="action" value="inc" style="padding:3px 9px; cursor:pointer;">+</button>
+                <button name="action" value="remove" style="margin-left:10px; color:#007185; background:none; border:none; cursor:pointer;">Delete</button>
+              </form>
+            </div>
+            <div style="font-weight:bold; font-size:17px;">₹{{ "{:,}".format(item.line_total) }}</div>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="panel">
+        <div style="font-size:13px; color:#007600; margin-bottom:10px;">Your order is eligible for FREE Delivery.</div>
+        <div style="font-size:18px; margin-bottom:14px;">Subtotal ({{ cart_count }} items): <strong>₹{{ "{:,}".format(subtotal) }}</strong></div>
+        <a href="{{ url_for('payment') }}" class="btn-buy" style="width:100%;">Proceed to Buy</a>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
