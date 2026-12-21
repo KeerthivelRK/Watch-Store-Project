@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+{% block title %}Your Orders{% endblock %}
+{% block content %}
+  <div class="panel">
+    <h1 style="font-size:22px; margin-bottom:14px;">Your Orders</h1>
+    {% if not orders %}
+      <p>No orders yet. <a href="{{ url_for('index') }}">Start shopping</a>.</p>
+    {% else %}
+      {% for o in orders %}
+        <div style="border:1px solid #d5d9d9; border-radius:4px; margin-bottom:14px; overflow:hidden;">
+          <div style="background:#f0f2f2; padding:10px 14px; display:flex; justify-content:space-between; font-size:12px; color:#565959; flex-wrap:wrap; gap:10px;">
+            <div><strong>ORDER PLACED:</strong> {{ o.created_at }}</div>
+            <div><strong>TOTAL:</strong> ₹{{ "{:,}".format(o.total_paid) }}</div>
+            <div><strong>PAYMENT:</strong> {{ o.payment_method }}{% if o.coupon_code %} ({{ o.coupon_code }}){% endif %}</div>
+            <div><strong>ORDER #</strong> {{ o.id }}</div>
+          </div>
+          <div style="padding:12px 14px; font-size:14px;">
+            <div style="margin-bottom:6px;"><strong>Ship to:</strong> {{ o.customer_name }} — {{ o.address }}</div>
+            <ul style="margin-left:18px;">
+              {% for item in o.items %}
+                <li>{{ item.name }} (Qty: {{ item.qty }}) — ₹{{ "{:,}".format(item.price) }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endblock %}
