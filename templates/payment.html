@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+{% block title %}Checkout & Payment{% endblock %}
+{% block content %}
+  <div style="display:grid; grid-template-columns: 1fr 340px; gap:16px; align-items:start;">
+    <div class="panel">
+      <h1 style="font-size:22px; margin-bottom:14px;">Checkout &amp; Payment (Demo)</h1>
+      {% if error %}<div style="background:#fee2e2; color:#991b1b; padding:10px; border-radius:4px; margin-bottom:12px;">{{ error }}</div>{% endif %}
+
+      <form method="get" action="{{ url_for('payment') }}" style="display:flex; gap:8px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid #eee;">
+        <input type="text" name="coupon_code" value="{{ coupon_code }}" placeholder="Coupon code (SAVE10, WATCH20, FLAT500)" style="flex:1; padding:8px; border:1px solid #888; border-radius:4px;">
+        <button type="submit" style="padding:8px 16px; background:#f0f2f2; border:1px solid #888; border-radius:4px; cursor:pointer; font-weight:bold;">Apply</button>
+      </form>
+      {% if coupon_msg %}<div style="font-size:13px; margin:-10px 0 14px; color:{% if applied_code %}#007600{% else %}#cc0c39{% endif %};">{{ coupon_msg }}</div>{% endif %}
+
+      <form method="post" action="{{ url_for('payment') }}">
+        <input type="hidden" name="action" value="pay">
+        <input type="hidden" name="coupon_code" value="{{ applied_code }}">
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:bold; display:block; margin-bottom:4px;">Full Name</label>
+          <input type="text" name="customer_name" required style="width:100%; padding:8px; border:1px solid #888; border-radius:4px;">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="font-weight:bold; display:block; margin-bottom:4px;">Delivery Address</label>
+          <textarea name="address" required rows="2" style="width:100%; padding:8px; border:1px solid #888; border-radius:4px;"></textarea>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="font-weight:bold; display:block; margin-bottom:6px;">Select Payment Method</label>
+          <div style="display:grid; gap:8px;">
+            <label><input type="radio" name="payment_method" value="UPI" required> UPI (GPay / PhonePe / Paytm)</label>
+            <label><input type="radio" name="payment_method" value="Card"> Credit / Debit Card</label>
+            <label><input type="radio" name="payment_method" value="Net Banking"> Net Banking</label>
+            <label><input type="radio" name="payment_method" value="Cash on Delivery"> Cash on Delivery</label>
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="font-weight:bold; display:block; margin-bottom:4px;">UPI ID / Last 4 digits (optional demo note)</label>
+          <input type="text" name="payment_ref" placeholder="e.g. name@upi or 4242" style="width:100%; padding:8px; border:1px solid #888; border-radius:4px;">
+        </div>
+        <button type="submit" class="btn-buy" style="width:100%;">Place Your Order — ₹{{ "{:,}".format(total) }}</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:6px;">Order Summary</h3>
+      {% for item in items %}
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+          <span>{{ item.watch.name }} × {{ item.qty }}</span>
+          <span>₹{{ "{:,}".format(item.line_total) }}</span>
+        </div>
+      {% endfor %}
+      <hr style="margin:10px 0; border:none; border-top:1px solid #eee;">
+      <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:4px;"><span>Items Subtotal:</span><span>₹{{ "{:,}".format(subtotal) }}</span></div>
+      <div style="display:flex; justify-content:space-between; font-size:14px; color:#007600; margin-bottom:8px;"><span>Discount:</span><span>-₹{{ "{:,}".format(discount) }}</span></div>
+      <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:bold; color:#b12704;"><span>Order Total:</span><span>₹{{ "{:,}".format(total) }}</span></div>
+    </div>
+  </div>
+{% endblock %}
