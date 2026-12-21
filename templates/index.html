@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+{% block title %}All Watches{% endblock %}
+{% block content %}
+  <div style="background: linear-gradient(90deg, #232f3e, #37475a); color:#fff; padding:22px 26px; border-radius:4px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h1 style="font-size:24px; margin-bottom:6px;">Great Watch Deals — Up to 35% Off</h1>
+      <p style="font-size:14px; color:#e2e8f0;">Use coupon <strong>SAVE10</strong>, <strong>WATCH20</strong>, or <strong>FLAT500</strong> at checkout.</p>
+    </div>
+    <a href="{{ url_for('category', cat='children') }}" class="btn-buy">Shop Kids Watches</a>
+  </div>
+
+  <div class="toolbar">
+    <div>Showing <strong>{{ watches|length }}</strong> results in <strong>All Watches</strong>{% if q %} for "{{ q }}"{% endif %}</div>
+    <form method="get">
+      <input type="hidden" name="q" value="{{ q }}">
+      <label for="sort">Sort by: </label>
+      <select id="sort" name="sort" onchange="this.form.submit()">
+        <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured</option>
+        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Avg. Customer Review</option>
+      </select>
+    </form>
+  </div>
+
+  <div class="grid">
+    {% for w in watches %}
+      <div class="card">
+        {% if w.badge %}<div class="badge">{{ w.badge }}</div>{% endif %}
+        <div class="watch-art">
+          <svg width="110" height="150" viewBox="0 0 110 150">
+            <rect x="40" y="6" width="30" height="40" rx="6" fill="{{ w.strap }}"/>
+            <rect x="40" y="104" width="30" height="40" rx="6" fill="{{ w.strap }}"/>
+            <circle cx="55" cy="75" r="38" fill="{{ w.color }}"/>
+            <circle cx="55" cy="75" r="31" fill="{{ w.dial }}"/>
+            <line x1="55" y1="75" x2="55" y2="54" stroke="{{ w.color }}" stroke-width="3" stroke-linecap="round"/>
+            <line x1="55" y1="75" x2="70" y2="75" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="55" cy="75" r="3" fill="{{ w.color }}"/>
+          </svg>
+        </div>
+        <div class="brand">{{ w.brand }}</div>
+        <div class="title">{{ w.name }}</div>
+        <div class="stars">★★★★★ <span>{{ w.rating }} ({{ w.reviews }})</span></div>
+        <div class="price-row">
+          <span class="price">₹{{ "{:,}".format(w.price) }}</span>
+          <span class="mrp">₹{{ "{:,}".format(w.mrp) }}</span>
+          <span class="off">{{ ((w.mrp - w.price) * 100 // w.mrp) }}% off</span>
+        </div>
+        <div class="spec">{{ w.spec }}</div>
+        <div class="delivery">{{ w.delivery }}</div>
+        <form action="{{ url_for('add_to_cart') }}" method="post">
+          <input type="hidden" name="watch_id" value="{{ w.id }}">
+          <input type="hidden" name="qty" value="1">
+          <button type="submit" class="btn-cart">Add to Cart</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}
