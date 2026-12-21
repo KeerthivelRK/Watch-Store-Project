@@ -1,0 +1,15 @@
+
+services:
+  watch-store-v2:
+    build: .
+    container_name: watch-store-v2
+    ports:
+      - "5000:5000"
+    volumes:
+      - watch_v2_data:/data
+    environment:
+      - DB_PATH=/data/orders.db
+    restart: unless-stopped
+
+volumes:
+  watch_v2_data:
