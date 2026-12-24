@@ -1,46 +1,65 @@
-# Watch Store
+# Containerized Web Application Deployment Using Docker and Jenkins on AWS
 
-A demo e-commerce web app for browsing and ordering watches. It is built with Flask and SQLite, containerized with Docker, and deployed through a Jenkins pipeline.
+This project demonstrates how to containerize a web application and deploy it on an AWS EC2 (Ubuntu) server using Docker, Docker Compose and a Jenkins pipeline. A small Flask watch store is used as the sample application.
 
-> Payments are simulated. No real money is charged, so don't enter real card or banking details.
+## Tools used
 
-## Features
-
-- 12 watches across Men, Women, Children and Senior Citizen categories
-- Search by name, brand or specification
-- Sorting by price or rating
-- Session-based cart with quantity controls
-- Coupon codes at checkout
-- Demo checkout with UPI, Card, Net Banking and Cash on Delivery
-- Order history stored in SQLite, also available as JSON
-
-## Tech stack
-
-| Layer | Technology |
+| Tool | Purpose |
 |---|---|
-| Backend | Python 3.12, Flask 3.0.3 |
-| Frontend | HTML, CSS, Jinja2 templates |
-| Database | SQLite |
-| Server | Gunicorn (2 workers) |
-| DevOps | Docker, Docker Compose, Jenkins |
+| Git and GitHub | Source code management |
+| Docker | Packages the app into an image |
+| Docker Compose | Runs the container with its port, volume and restart policy |
+| Jenkins | Automates build, deployment and verification |
+| AWS EC2 (Ubuntu) | Hosting server |
 
-## Project structure
+## Deployment flow
 
-```
-.
-├── app.py               # Routes, product data, cart and order logic
-├── templates/           # Jinja2 HTML templates
-├── requirements.txt     # Python dependencies
-├── Dockerfile           # Container image
-├── docker-compose.yml   # Service, port and data volume
-└── Jenkinsfile          # CI/CD pipeline
+```mermaid
+flowchart LR
+    A[GitHub] --> B[Jenkins on the server]
+    B --> C[Docker Compose build and up]
+    C --> D[App container on port 5000]
+    D --> E[Smoke check]
 ```
 
-## Getting started
+## Key files
 
-### Run with Docker Compose
+- **Dockerfile:** uses `python:3.12-slim`, installs dependencies and runs the app with Gunicorn on port 5000.
+- **docker-compose.yml:** builds the image, maps port `5000:5000`, stores data in the `watch_v2_data` volume and uses `restart: unless-stopped`.
+- **Jenkinsfile:** defines three stages:
+  1. **Checkout:** pulls the code from the repository.
+  2. **Deploy with Docker Compose:** runs `docker compose up -d --build`, then lists the container status.
+  3. **Smoke Check:** waits 5 seconds, then calls `/category/children` with `curl -f`. An HTTP error fails the build.
 
-Requires Docker with the Compose plugin.
+## Setup
+
+### 1. Prepare the server
+
+Install Git, Docker, the Docker Compose plugin, Jenkins and `curl` on an Ubuntu EC2 instance. Then let Jenkins run Docker:
+
+```bash
+sudo usermod -aG docker jenkins
+sudo systemctl restart jenkins
+```
+
+In the security group, allow ports 22 (SSH), 8080 (Jenkins, default) and 5000 (app), restricted to your own IP.
+
+### 2. Create the Jenkins job
+
+1. Create a new **Pipeline** job.
+2. Select **Pipeline script from SCM**, then **Git**.
+3. Enter `https://github.com/KeerthivelRK/Watch-Store-Project.git` and your branch name.
+4. Set the script path to `Jenkinsfile`, save, and click **Build Now**.
+
+### 3. Verify
+
+```bash
+docker compose -p watch-store-project ps
+```
+
+Open `http://<EC2-public-IP>:5000`.
+
+## Run without Jenkins
 
 ```bash
 git clone https://github.com/KeerthivelRK/Watch-Store-Project.git
@@ -48,66 +67,8 @@ cd Watch-Store-Project
 docker compose up -d --build
 ```
 
-Open http://localhost:5000. To stop the app, run `docker compose down`. Orders are kept in the `watch_v2_data` volume.
+## Note
 
-### Run locally
+This is a demo application with simulated payments and no login. Use only dummy data.
 
-```bash
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-export DB_PATH=./data/orders.db # PowerShell: $env:DB_PATH="./data/orders.db"
-python app.py
-```
 
-Set `DB_PATH` as shown, because the default (`/data/orders.db`) is meant for the container.
-
-## Configuration
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `DB_PATH` | `/data/orders.db` | SQLite database location |
-| `SECRET_KEY` | demo value in `app.py` | Signs the session cookie. Override it outside local testing. |
-
-## Coupon codes
-
-| Code | Discount |
-|---|---|
-| `SAVE10` | 10% off |
-| `WATCH20` | 20% off |
-| `FLAT500` | ₹500 off |
-
-## Routes
-
-| Method | Route | Description |
-|---|---|---|
-| GET | `/` | All watches, with `q` and `sort` parameters |
-| GET | `/category/<cat>` | `men`, `women`, `children` or `senior` |
-| GET | `/cart` | View cart |
-| POST | `/api/cart` | Add an item (`watch_id`, `qty`) |
-| POST | `/cart/update` | Increase, decrease or remove an item |
-| GET, POST | `/payment` | Checkout |
-| GET | `/orders` | Order history page |
-| GET | `/api/orders` | Order history as JSON |
-
-`sort` accepts `featured`, `price_asc`, `price_desc` or `rating`.
-
-## CI/CD pipeline
-
-The `Jenkinsfile` has three stages:
-
-1. **Checkout** pulls the source code.
-2. **Deploy with Docker Compose** builds and starts the container.
-3. **Smoke Check** requests `/category/children` and fails the build if it returns an HTTP error.
-
-The Jenkins agent needs Docker, the Compose plugin and `curl`, plus permission to run Docker commands.
-
-## Limitations
-
-- There is no authentication: `/orders` and `/api/orders` show every customer's name and address. Don't expose this app publicly with real data.
-- The product catalogue is hard-coded in `app.py`.
-- There is no real payment gateway or automated test suite.
-
-## Author
-
-[KeerthivelRK](https://github.com/KeerthivelRK)
